@@ -603,8 +603,12 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
-    if (fs.existsSync(distDir)) {
+    // In the packaged desktop build, server.mjs lives inside dist/ beside index.html.
+    // When running the source server from the project root, static assets remain in dist/.
+    const distDir = fs.existsSync(path.join(__dirname, 'index.html'))
+      ? __dirname
+      : path.resolve(__dirname, 'dist');
+    if (fs.existsSync(path.join(distDir, 'index.html'))) {
       app.use(express.static(distDir));
       app.get('*', (req, res, next) => {
         if (req.path.startsWith('/api/')) {
